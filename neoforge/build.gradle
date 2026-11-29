@@ -1,6 +1,10 @@
+import org.mtr.mod.BuildTools
+
 plugins {
 	id "net.neoforged.moddev" version "2.0.149"
 }
+
+final BuildTools buildTools = new BuildTools(minecraftVersion, "neoforge", project)
 
 java {
 	toolchain {
@@ -50,8 +54,10 @@ tasks.named("shadowJar") {
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-base {
-	archivesName = "mtr-neoforge"
-}
-
 assemble.dependsOn shadowJar
+
+build {
+	doLast {
+		buildTools.copyBuildFile(excludeAssets == "true")
+	}
+}
