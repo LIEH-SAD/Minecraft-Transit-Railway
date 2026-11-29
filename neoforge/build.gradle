@@ -1,0 +1,57 @@
+plugins {
+	id "net.neoforged.moddev" version "2.0.149"
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+neoForge {
+	version = "21.1.268"
+
+	accessTransformers.from(file("src/main/resources/META-INF/accesstransformer.cfg"))
+
+	runs {
+		client {
+			client()
+			gameDirectory = file("run")
+		}
+	}
+
+	mods {
+		mtr {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+dependencies {
+	shadowImplementation "org.mtr:Minecraft-Mappings-neoforge-${minecraftVersion}:0.0.1"
+}
+
+tasks.register("unpackModRuntime", Copy) {
+	dependsOn tasks.named("compileJava")
+	from { configurations.shadowImplementation.collect { zipTree(it) } }
+	into layout.buildDirectory.dir("classes/java/main")
+	exclude "META-INF/**"
+}
+
+tasks.named("classes") {
+	dependsOn tasks.named("unpackModRuntime")
+}
+
+tasks.named("jar") {
+	archiveClassifier = "dev"
+}
+
+tasks.named("shadowJar") {
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+base {
+	archivesName = "mtr-neoforge"
+}
+
+assemble.dependsOn shadowJar

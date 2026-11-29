@@ -17,7 +17,7 @@ public final class ItemDepotDriverKey extends ItemDriverKey {
 	}
 
 	@Override
-	public void addTooltips(ItemStack stack, @Nullable World world, List<MutableText> tooltip, TooltipContext options) {
+	public void addTooltips(ItemStack stack, @Nullable World world, List<MutableText> tooltip, org.mtr.mapping.holder.TooltipContext options) {
 		if (isUsable(stack)) {
 			final long timeout = (stack.getOrCreateTag().getLong(TAG_EXPIRY_TIME) - System.currentTimeMillis()) / Depot.MILLIS_PER_SECOND;
 			final long hours = timeout / 3600;

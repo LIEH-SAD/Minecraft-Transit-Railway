@@ -41,7 +41,7 @@ public class ItemRailModifier extends ItemNodeModifierBase {
 	}
 
 	@Override
-	public void addTooltips(ItemStack stack, @Nullable World world, List<MutableText> tooltip, TooltipContext options) {
+	public void addTooltips(ItemStack stack, @Nullable World world, List<MutableText> tooltip, org.mtr.mapping.holder.TooltipContext options) {
 		if (isConnector && railType != null && railType.canAccelerate) {
 			tooltip.add(TranslationProvider.TOOLTIP_MTR_RAIL_SPEED_LIMIT.getMutableText(railType.speedLimit).formatted(TextFormatting.GRAY));
 		}

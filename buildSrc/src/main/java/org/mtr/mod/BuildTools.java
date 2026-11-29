@@ -62,7 +62,7 @@ public class BuildTools {
 		path = project.getProjectDir().toPath();
 		version = project.getVersion().toString();
 		majorVersion = Integer.parseInt(minecraftVersion.split("\\.")[1]);
-		javaLanguageVersion = majorVersion <= 16 ? 8 : majorVersion == 17 ? 16 : 17;
+		javaLanguageVersion = majorVersion <= 16 ? 8 : majorVersion == 17 ? 16 : majorVersion >= 21 ? 21 : 17;
 
 		final Path accessWidenerPath = path.resolve("src/main/resources").resolve(loader.equals("fabric") ? "" : "META-INF");
 		Files.createDirectories(accessWidenerPath);
@@ -98,6 +98,9 @@ public class BuildTools {
 	public String getJadeVersion() {
 		if (minecraftVersion.equals("1.19.4")) {
 			return loader.equals("fabric") ? "10.4.0" : "10.1.1"; // 1.19.4 version not working
+		}
+		if (minecraftVersion.equals("1.21.1")) {
+			return "15.10.6+" + loader; // 1.21.1 versions are published with a loader suffix on Modrinth
 		}
 		final String modIdString = "jade";
 		final String[] fileNameSplit = new ModId(modIdString, ModProvider.MODRINTH).getModFiles(minecraftVersion, loader.equals("fabric") ? ModLoader.FABRIC : ModLoader.FORGE, "").get(0).fileName.split("-");

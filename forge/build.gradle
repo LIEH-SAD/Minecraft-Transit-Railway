@@ -53,6 +53,7 @@ java {
 }
 
 tasks.register("setupFiles") {
+	buildTools.downloadTranslations(crowdinApiKey, geminiApiKey)
 	copy {
 		outputs.upToDateWhen { false }
 		from "src/main/mods.template.toml"

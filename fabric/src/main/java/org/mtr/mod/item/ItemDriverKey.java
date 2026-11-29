@@ -23,7 +23,7 @@ public abstract class ItemDriverKey extends ItemExtension {
 	}
 
 	@Override
-	public void addTooltips(ItemStack stack, @Nullable World world, List<MutableText> tooltip, TooltipContext options) {
+	public void addTooltips(ItemStack stack, @Nullable World world, List<MutableText> tooltip, org.mtr.mapping.holder.TooltipContext options) {
 		if (canBoardAnyVehicle) {
 			tooltip.add(TranslationProvider.TOOLTIP_MTR_CAN_BOARD_ANY_VEHICLE_TRUE.getMutableText().formatted(TextFormatting.GOLD));
 		}

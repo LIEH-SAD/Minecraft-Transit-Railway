@@ -1,6 +1,18 @@
+buildscript {
+	configurations.all {
+		resolutionStrategy {
+			force "org.ow2.asm:asm:9.7.1"
+			force "org.ow2.asm:asm-analysis:9.7.1"
+			force "org.ow2.asm:asm-commons:9.7.1"
+			force "org.ow2.asm:asm-tree:9.7.1"
+			force "org.ow2.asm:asm-util:9.7.1"
+		}
+	}
+}
+
 plugins {
 	id "java"
-	id "com.github.johnrengelman.shadow" version "+" apply false
+	id "com.gradleup.shadow" version "8.3.6" apply false
 }
 
 group "org.mtr.mod"
@@ -8,7 +20,7 @@ version rootProject.properties.version
 
 subprojects {
 	apply plugin: "java"
-	apply plugin: "com.github.johnrengelman.shadow"
+	apply plugin: "com.gradleup.shadow"
 
 	configurations {
 		shadowImplementation
@@ -32,13 +44,8 @@ subprojects {
 	}
 
 	shadowJar {
+		from sourceSets.main.output
 		configurations = [project.configurations.shadowImplementation]
-		minimize {
-			exclude(dependency("org.mtr:Shadow-Libraries-net:.*"))
-			exclude(dependency("org.mtr:Minecraft-Mappings-common:.*"))
-			exclude(dependency("org.mtr:Minecraft-Mappings-fabric-${minecraftVersion}:.*"))
-			exclude(dependency("org.mtr:Minecraft-Mappings-forge-${minecraftVersion}:.*"))
-		}
 		relocate "com.logisticscraft", "org.mtr.libraries.com.logisticscraft"
 		relocate "de.javagl", "org.mtr.libraries.de.javagl"
 	}
@@ -51,4 +58,32 @@ subprojects {
 	tasks.withType(Javadoc).tap {
 		configureEach { javadoc.options.addStringOption("Xdoclint:none", "-quiet") }
 	}
-}
+
+	tasks.register("downloadTranslationsFallback") {
+		onlyIf {
+			(project.findProperty("crowdinApiKey") ?: "").toString().isEmpty() && !file("src/main/resources/assets/mtr/lang/zh_cn.json").exists()
+		}
+		doLast {
+			final File releaseJar = file("../build/translation/MTR-release.jar")
+			releaseJar.parentFile.mkdirs()
+			if (!releaseJar.exists()) {
+				new URL("https://cdn.modrinth.com/data/XKPAmI6u/versions/Xurz5xWy/MTR-fabric-4.0.5%2B1.20.4.jar").withInputStream { input ->
+					releaseJar.withOutputStream { output -> output << input }
+				}
+			}
+			final File langDir = file("src/main/resources/assets/mtr/lang")
+			langDir.mkdirs()
+			zipTree(releaseJar).matching { include "assets/mtr/lang/*.json" }.files.each { final File langFile ->
+				if (langFile.name != "en_us.json") {
+					copy {
+						from langFile
+						into langDir
+					}
+				}
+			}
+		}
+	}
+
+	tasks.matching { it.name == "processResources" }.configureEach {
+		dependsOn tasks.named("downloadTranslationsFallback")
+	}}

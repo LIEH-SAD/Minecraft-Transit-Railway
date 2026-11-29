@@ -62,7 +62,7 @@ public class ItemPSDAPGBase extends ItemExtension implements IBlock {
 	}
 
 	@Override
-	public void addTooltips(ItemStack stack, @Nullable World world, List<MutableText> tooltip, TooltipContext options) {
+	public void addTooltips(ItemStack stack, @Nullable World world, List<MutableText> tooltip, org.mtr.mapping.holder.TooltipContext options) {
 		tooltip.add((type.isLift ? type.isOdd ? TranslationProvider.TOOLTIP_MTR_RAILWAY_SIGN_ODD : TranslationProvider.TOOLTIP_MTR_RAILWAY_SIGN_EVEN : item.translationKey).getMutableText().formatted(TextFormatting.GRAY));
 	}
 

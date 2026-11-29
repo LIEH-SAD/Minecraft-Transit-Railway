@@ -54,3 +54,8 @@ mtr_custom_resources.json
 **/font/mtr.json
 **/lang/*.json
 !en_us.json
+
+# local logs
+*.log
+logs/
+probe.java

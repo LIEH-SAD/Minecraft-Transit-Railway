@@ -132,7 +132,7 @@ public final class Init implements Utilities {
 			commandBuilderMtr.then("restoreWorld", commandBuilderRestoreWorld -> {
 				commandBuilderRestoreWorld.permissionLevel(4);
 				commandBuilderRestoreWorld.then("worldDirectory", StringArgumentType.string(), innerCommandBuilder1 -> innerCommandBuilder1.then("backupDirectory", StringArgumentType.string(), innerCommandBuilder2 -> innerCommandBuilder2.executes(contextHandler -> {
-					final Path runPath = contextHandler.getServer().getRunDirectory().toPath();
+					final Path runPath = contextHandler.getServer().getRunDirectory();
 					final Path worldDirectory = runPath.resolve(contextHandler.getString("worldDirectory"));
 					final Path backupDirectory = runPath.resolve(contextHandler.getString("backupDirectory"));
 					final boolean worldDirectoryExists = Files.isDirectory(worldDirectory);
@@ -178,7 +178,7 @@ public final class Init implements Utilities {
 				WORLD_ID_LIST.add(getWorldId(new World(serverWorld.data)));
 			});
 
-			Config.init(minecraftServer.getRunDirectory());
+			Config.init(minecraftServer.getRunDirectory().toFile());
 			final int defaultPort = Config.getServer().getWebserverPort();
 			serverPort = defaultPort <= 0 ? -1 : findFreePort(defaultPort);
 			main = new Main(minecraftServer.getSavePath(WorldSavePath.getRootMapped()).resolve("mtr"), serverPort, Config.getServer().getUseThreadedSimulation(), Config.getServer().getUseThreadedFileLoading(), webserverSetup, WORLD_ID_LIST.toArray(new String[0]));
