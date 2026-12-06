@@ -1,5 +1,6 @@
 {
 	"textures": {
+		"particle": "mtr:block/white",
 		"light": "mtr:block/white"
 	},
 	"elements": [
