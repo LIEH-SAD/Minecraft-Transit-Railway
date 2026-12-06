@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"BBB",
+		"BDB",
+		"BBB"
+	],
+	"key": {
+		"B": "#minecraft:fences",
+		"D": "#c:dyes"
+	},
+	"result": {
+		"id": "mtr:station_pole",
+		"count": 8
+	}
+}

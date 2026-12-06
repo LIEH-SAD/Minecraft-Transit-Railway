@@ -12,7 +12,7 @@ public final class MTR {
 
 	public MTR(IEventBus modEventBus, ModContainer modContainer) {
 		Init.init();
-		if (FMLEnvironment.dist == Dist.CLIENT) {
+		if (FMLEnvironment.getDist() == Dist.CLIENT) {
 			MTRClient.init(modContainer);
 		}
 	}

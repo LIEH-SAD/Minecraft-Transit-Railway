@@ -59,3 +59,8 @@ mtr_custom_resources.json
 *.log
 logs/
 probe.java
+
+# 26.1.2 dev artifacts
+gradle262/run-server/
+# 26.1.2 renamed data pack directory (generated, like loot_tables/)
+loot_table/

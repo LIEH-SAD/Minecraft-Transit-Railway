@@ -1,0 +1,141 @@
+plugins {
+	id "java"
+	id "net.neoforged.moddev" version "2.0.149"
+}
+
+// Standalone NeoForge 26.1.2 compile setup for the MTR neoforge sources.
+//
+// The 1.21.1 root build (gradle 8.14 / Java 21) cannot run moddev for 26.1.2
+// (Java 25 toolchain needs gradle >= 9.x), so this nested project carries its
+// own gradle 9.9.3 wrapper and compiles ../neoforge/src/main/java directly.
+//
+// Usage (from D:\MTR-26.1.2):
+//   .\gradle262\gradlew.bat -p gradle262 compileJava
+// Optional properties:
+//   -PnoAT                    disable the 26.1.2 access transformer
+//   -PmappingReleaseDir=...   point at another Minecraft-Mappings/build/release
+
+def mtrRoot = rootProject.projectDir.parentFile
+def mappingReleaseDir = new File(findProperty("mappingReleaseDir") ?: "D:/Minecraft-Mappings/build/release")
+def mappingNeoForgeJar = new File(mappingReleaseDir, "Minecraft-Mappings-neoforge-26.1.2-0.0.1.jar")
+def mappingCommonJar = new File(mappingReleaseDir, "Minecraft-Mappings-common-0.0.1.jar")
+def mappingATFile = new File("D:/Minecraft-Mappings/neoforge/26.1.2-mapping/src/main/resources/accesstransformer.cfg")
+def gradleCache = new File(System.getProperty("user.home"), ".gradle/caches/modules-2/files-2.1")
+// NeoForge 26.1.2 brings sponge-mixin (0.17.4+mixin.0.8.7) transitively, so no explicit mixin dep is needed.
+def occlusionJar = new File(gradleCache, "com.logisticscraft/occlusionculling/0.0.9-SNAPSHOT/471ebaafe91d8839519c96d3847d73ac900d55fe/occlusionculling-0.0.9-SNAPSHOT.jar")
+
+[ mappingNeoForgeJar, mappingCommonJar ].each { jar ->
+	if (!jar.exists()) {
+		throw new GradleException("Missing mapping jar: ${jar} (build D:/Minecraft-Mappings with the 26.1.2 target first)")
+	}
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+// ---------------------------------------------------------------------------------------
+// Dev run class loading (FML 11 / NeoForge 26.1.2)
+//
+// The mapping library contains subclasses of Minecraft classes (e.g.
+// org.mtr.mapping.holder.BlockAbstractMapping extends net.minecraft.world.level.block.Block).
+// FML 11 loads plain classpath libraries in a parent class loader, while Minecraft and the
+// mods are loaded by the game content class loader. A library that subclasses Minecraft
+// classes would then resolve against a second net.minecraft.world.level.block.Block and the
+// mod fails with `VerifyError: Bad type on operand stack` during Blocks static init.
+//
+// The mapping classes must therefore be part of the mod's game content: the mapping jars are
+// extracted into an additional source set registered as a mod source set (like a shaded jar),
+// and they are compile-only so no parent class loader copy exists. This mirrors the production
+// build, where the mapping classes are shaded into the mod jar.
+// ---------------------------------------------------------------------------------------
+def mappingClassesDir = layout.buildDirectory.dir("mapping-classes")
+def extractMappingClasses = tasks.register("extractMappingClasses", Copy) {
+	// declare the jars as inputs so a rebuilt mapping jar is re-extracted automatically
+	inputs.files(mappingNeoForgeJar, mappingCommonJar)
+	from({ zipTree(mappingNeoForgeJar) }) { include "org/mtr/**" }
+	from({ zipTree(mappingCommonJar) }) { include "org/mtr/**" }
+	into(mappingClassesDir)
+}
+def mappingLayerSourceSet = sourceSets.create("mappingLayer")
+mappingLayerSourceSet.resources.srcDir(mappingClassesDir)
+tasks.named(mappingLayerSourceSet.processResourcesTaskName) {
+	dependsOn extractMappingClasses
+}
+
+neoForge {
+	version = "26.1.2.130"
+
+	if (!project.hasProperty("noAT") && mappingATFile.exists()) {
+		accessTransformers.from(mappingATFile)
+	}
+
+	mods {
+		mtr {
+			sourceSet sourceSets.main
+			sourceSet mappingLayerSourceSet
+		}
+	}
+
+	runs {
+		client {
+			client()
+			gameDirectory = file("run")
+			// In-world verification helper: -PquickPlayMultiplayer=host:port joins a server automatically.
+			if (project.hasProperty("quickPlayMultiplayer")) {
+				programArgument("--quickPlayMultiplayer")
+				programArgument(project.property("quickPlayMultiplayer").toString())
+			}
+			if (project.hasProperty("quickPlaySingleplayer")) {
+				programArgument("--quickPlaySingleplayer")
+				programArgument(project.property("quickPlaySingleplayer").toString())
+			}
+		}
+		server {
+			server()
+			// separate game directory so the server world/logs do not collide with the dev client
+			gameDirectory = file("run-server")
+			programArgument("--nogui")
+		}
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven { url = "https://repo.codemc.org/repository/maven-public" }
+}
+
+dependencies {
+	// compile-only: the mapping classes are added to the game content class loader through the
+	// mappingLayer source set above instead of the (parent) runtime classpath, see the comment there
+	compileOnly files(mappingNeoForgeJar, mappingCommonJar)
+	implementation files(new File(mtrRoot, "libs/Shadow-Libraries-net-0.0.1.jar"))
+	implementation files(new File(mtrRoot, "libs/Shadow-Libraries-util-0.0.1.jar"))
+	implementation files(new File(mtrRoot, "libs/Transport-Simulation-Core-0.0.1.jar"))
+	compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+	// MainRenderer (client) uses the occlusion culling library at runtime, so it must be on the runtime classpath
+	implementation files(occlusionJar)
+}
+
+sourceSets {
+	main {
+		java {
+			srcDirs = [new File(mtrRoot, "neoforge/src/main/java").absolutePath]
+			// org/mtr/init is compiled as well (26.1.2 needs FMLEnvironment.getDist()),
+			// use -PexcludeInit to reproduce the older "mod package only" scope.
+			if (project.hasProperty("excludeInit")) {
+				exclude "org/mtr/init/**"
+			}
+		}
+		resources {
+			srcDirs = [new File(mtrRoot, "neoforge/src/main/resources").absolutePath]
+		}
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = "UTF-8"
+	options.compilerArgs.addAll(["-Xmaxerrs", "2000"])
+}

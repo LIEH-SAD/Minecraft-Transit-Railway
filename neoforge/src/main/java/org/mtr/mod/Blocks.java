@@ -457,7 +457,7 @@ public final class Blocks {
 				// Validate all registered blocks are in pickaxe.json
 				final ObjectAVLTreeSet<String> expectedIdentifiers = new ObjectAVLTreeSet<>();
 				JsonParser.parseString(FileUtils.readFileToString(
-						MinecraftClient.getInstance().getRunDirectoryMapped().toPath().resolve("../src/main/resources/data/minecraft/tags/blocks/mineable/pickaxe.json").toFile(),
+						MinecraftClient.getInstance().getRunDirectoryMapped().toPath().resolve("../src/main/resources/data/minecraft/tags/block/mineable/pickaxe.json").toFile(),
 						StandardCharsets.UTF_8
 				)).getAsJsonObject().getAsJsonArray("values").forEach(identifier -> expectedIdentifiers.add(identifier.getAsString()));
 				REGISTERED_IDENTIFIERS.forEach(identifier -> {
@@ -473,10 +473,10 @@ public final class Blocks {
 
 				// Validate json file exists in loot_tables/blocks
 				final ObjectAVLTreeSet<String> expectedFiles = new ObjectAVLTreeSet<>();
-				try (final Stream<Path> stream = Files.list(MinecraftClient.getInstance().getRunDirectoryMapped().toPath().resolve("../src/main/resources/data/mtr/loot_tables/blocks"))) {
+				try (final Stream<Path> stream = Files.list(MinecraftClient.getInstance().getRunDirectoryMapped().toPath().resolve("../src/main/resources/data/mtr/loot_table/blocks"))) {
 					stream.forEach(path -> expectedFiles.add("mtr:" + path.getFileName().toString().split(".json")[0]));
 				}
-				try (final Stream<Path> stream = Files.list(MinecraftClient.getInstance().getRunDirectoryMapped().toPath().resolve("../src/main/resources/data/mtrsteamloco/loot_tables/blocks"))) {
+				try (final Stream<Path> stream = Files.list(MinecraftClient.getInstance().getRunDirectoryMapped().toPath().resolve("../src/main/resources/data/mtrsteamloco/loot_table/blocks"))) {
 					stream.forEach(path -> expectedFiles.add("mtrsteamloco:" + path.getFileName().toString().split(".json")[0]));
 				}
 				REGISTERED_IDENTIFIERS.forEach(identifier -> {

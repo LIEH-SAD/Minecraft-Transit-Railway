@@ -190,7 +190,7 @@ public interface IDrawing {
 
 	static void narrateOrAnnounce(String narrateMessage, ObjectArrayList<MutableText> chatMessages) {
 		if (Config.getClient().getTextToSpeechAnnouncements() && !narrateMessage.isEmpty()) {
-			Narrator.getNarrator().say(narrateMessage, true);
+			Narrator.getNarrator().say(narrateMessage, true, 1F);
 		}
 		if (Config.getClient().getChatAnnouncements() && !chatMessages.isEmpty()) {
 			final ClientPlayerEntity player = MinecraftClient.getInstance().getPlayerMapped();

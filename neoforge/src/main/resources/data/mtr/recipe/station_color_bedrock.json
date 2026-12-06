@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"pattern": [
+		"BBB",
+		"BDB",
+		"BBB"
+	],
+	"key": {
+		"B": "minecraft:cobblestone",
+		"D": "#minecraft:beds"
+	},
+	"result": {
+		"id": "mtr:station_color_bedrock",
+		"count": 8
+	}
+}
